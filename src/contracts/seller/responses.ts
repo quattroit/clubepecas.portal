@@ -124,6 +124,10 @@ export type ListPublicSellersRequest = {
   q?: string;
   state?: string;
   city?: string;
+  /** Slug usado só para ordenar. Não é filtro e não entra na URL. */
+  priorityCity?: string;
+  /** UF usada só para ordenar. Não é filtro e não entra na URL. */
+  priorityState?: string;
   sort?: string;
   shuffleSeed?: string;
   page?: number;

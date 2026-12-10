@@ -14,7 +14,13 @@ import { StoresGridSkeleton } from "@/features/marketplace/components/StoresGrid
 import { StoresRegionFilter } from "@/features/marketplace/components/StoresRegionFilter";
 import { useCities } from "@/hooks/api/useCities";
 import { useStores } from "@/hooks/api/useStores";
+import { useBuyerLocation } from "@/hooks/useBuyerLocation";
+import { useResetListingPageOnBuyerLocationChange } from "@/hooks/useResetListingPageOnBuyerLocationChange";
 import { getFriendlyErrorMessage } from "@/lib/auth/messages";
+import {
+  shouldFetchPersonalizedListings,
+  toListingPriority,
+} from "@/lib/buyer-location";
 import {
   createListingShuffleSeed,
   PUBLIC_LISTING_DEFAULT_PAGE_SIZE,
@@ -49,6 +55,25 @@ function StoresPageView() {
       ? shuffleSeed
       : (filters.shuffleSeed ?? shuffleSeed)
     : undefined;
+  const buyerLocation = useBuyerLocation();
+  const listingsReady = shouldFetchPersonalizedListings(buyerLocation.status);
+
+  const resetToFirstPage = useCallback(() => {
+    router.replace(
+      buildStoresHref({
+        ...filters,
+        page: 1,
+        shuffleSeed: undefined,
+      }),
+    );
+  }, [filters, router]);
+
+  const { awaitingPageReset } = useResetListingPageOnBuyerLocationChange({
+    status: buyerLocation.status,
+    location: buyerLocation.location,
+    page,
+    resetToFirstPage,
+  });
 
   useEffect(() => {
     if (page === 1 && filters.shuffleSeed) {
@@ -68,14 +93,19 @@ function StoresPageView() {
     }
   }, [filters, hasActiveFilters, router]);
 
-  const storesQuery = useStores({
-    ...toStoresApiParams(filters),
-    ...(isRandomSort && effectiveShuffleSeed
-      ? { shuffleSeed: effectiveShuffleSeed }
-      : {}),
-    page,
-    pageSize,
-  });
+  const storesQuery = useStores(
+    {
+      ...toStoresApiParams(filters, toListingPriority(buyerLocation.location)),
+      ...(isRandomSort && effectiveShuffleSeed
+        ? { shuffleSeed: effectiveShuffleSeed }
+        : {}),
+      page,
+      pageSize,
+    },
+    { enabled: listingsReady && !awaitingPageReset },
+  );
+  const listingsPending =
+    !listingsReady || awaitingPageReset || storesQuery.isPending;
   const citiesQuery = useCities();
   const stores = storesQuery.data?.items ?? [];
   const total = storesQuery.data?.total ?? 0;
@@ -83,7 +113,7 @@ function StoresPageView() {
   const totalPages = storesQuery.data?.totalPages ?? 1;
 
   const totalLabel = (() => {
-    if (storesQuery.isLoading) return "Carregando lojas…";
+    if (listingsPending) return "Carregando lojas…";
     if (filters.q) {
       return total === 1
         ? `1 loja para “${filters.q}”`
@@ -166,7 +196,7 @@ function StoresPageView() {
         onApply={applyFilters}
       />
 
-      {storesQuery.isLoading ? <StoresGridSkeleton /> : null}
+      {listingsPending ? <StoresGridSkeleton /> : null}
 
       {storesQuery.isError ? (
         <ErrorMessage
@@ -175,9 +205,7 @@ function StoresPageView() {
         />
       ) : null}
 
-      {!storesQuery.isLoading &&
-      !storesQuery.isError &&
-      stores.length === 0 ? (
+      {!listingsPending && !storesQuery.isError && stores.length === 0 ? (
         <EmptyState
           title={
             hasActiveFilters
@@ -193,7 +221,7 @@ function StoresPageView() {
         />
       ) : null}
 
-      {!storesQuery.isLoading && !storesQuery.isError && stores.length > 0 ? (
+      {!listingsPending && !storesQuery.isError && stores.length > 0 ? (
         <>
           <SellerGrid sellers={stores} />
           <ListingPaginationControls

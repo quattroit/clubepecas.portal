@@ -6,6 +6,7 @@ import { Menu } from "lucide-react";
 import { Suspense, useState } from "react";
 
 import { AnnounceButton } from "@/components/announce/AnnounceButton";
+import { BuyerLocationControl } from "@/features/marketplace/components/BuyerLocationControl";
 import { Logo } from "@/components/layout/Logo";
 import { QuotationCenterLink } from "@/components/layout/QuotationCenterLink";
 import { UserMenu } from "@/components/layout/UserMenu";
@@ -182,6 +183,7 @@ function Header() {
           </nav>
 
           <div className="ml-auto flex items-center gap-2 lg:ml-2">
+            <BuyerLocationControl />
             {!isLoading && isAuthenticated ? (
               <>
                 <QuotationCenterLink className="hidden lg:inline-flex" />

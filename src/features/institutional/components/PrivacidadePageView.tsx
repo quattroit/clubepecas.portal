@@ -11,6 +11,7 @@ const TOC = [
   { id: "dados-coletados", label: "Dados coletados" },
   { id: "finalidade", label: "Finalidade do tratamento" },
   { id: "cookies", label: "Cookies" },
+  { id: "regiao", label: "Região de navegação" },
   { id: "compartilhamento", label: "Compartilhamento de dados" },
   { id: "seguranca", label: "Segurança" },
   { id: "direitos", label: "Direitos do usuário" },
@@ -46,6 +47,12 @@ function PrivacidadePageView({ email = CONTACT_EMAIL }: { email?: string }) {
             <span className="font-medium">Dados de anúncios:</span> título,
             descrição, categoria, preço, imagens e informações de
             compatibilidade publicadas pelo usuário
+          </li>
+          <li>
+            <span className="font-medium">Região informada pelo visitante:</span>{" "}
+            CEP, cidade e estado, apenas quando você digita o CEP para
+            priorizar anúncios e lojas da sua região. Não é necessário ter
+            conta
           </li>
           <li>
             <span className="font-medium">Dados de uso e técnicos:</span>{" "}
@@ -101,9 +108,27 @@ function PrivacidadePageView({ email = CONTACT_EMAIL }: { email?: string }) {
         </p>
       </InstitutionalSection>
 
+      <InstitutionalSection id="regiao" title="4. Região de navegação">
+        <p>
+          Você pode informar um CEP, se quiser, para que o {APP_NAME}{" "}
+          identifique a cidade e o estado e priorize anúncios e lojas dessa
+          região. Essa informação é voluntária: o site continua utilizável sem
+          ela e sem criar uma conta.
+        </p>
+        <p>
+          A preferência fica armazenada neste navegador. O CEP não é gravado
+          no banco de dados do {APP_NAME} e não é enviado ao Google Analytics
+          nem às preferências de cookies analíticos ou de marketing. A consulta
+          do CEP é feita ao serviço ViaCEP para obter a cidade e a UF; em
+          seguida, a listagem recebe apenas a cidade e o estado correspondentes
+          no catálogo da plataforma. Você pode alterar ou remover a região a
+          qualquer momento pelo botão de região no topo do site.
+        </p>
+      </InstitutionalSection>
+
       <InstitutionalSection
         id="compartilhamento"
-        title="4. Compartilhamento de dados"
+        title="5. Compartilhamento de dados"
       >
         <p>
           Não vendemos dados pessoais. Podemos compartilhar informações nas
@@ -119,6 +144,13 @@ function PrivacidadePageView({ email = CONTACT_EMAIL }: { email?: string }) {
             <span className="font-medium">Prestadores de serviço:</span>{" "}
             provedores de infraestrutura, hospedagem, e-mail e monitoramento,
             sempre sob dever de confidencialidade e finalidade limitada
+          </li>
+          <li>
+            <span className="font-medium">Consulta de CEP:</span> quando você
+            informa um CEP para definir a região de navegação ou estimar
+            entrega, a consulta é enviada ao ViaCEP para identificar o
+            endereço. O CEP da região de navegação não é encaminhado ao
+            Analytics
           </li>
           <li>
             <span className="font-medium">Ferramentas analíticas:</span> com o
@@ -139,7 +171,7 @@ function PrivacidadePageView({ email = CONTACT_EMAIL }: { email?: string }) {
         </ul>
       </InstitutionalSection>
 
-      <InstitutionalSection id="seguranca" title="5. Segurança">
+      <InstitutionalSection id="seguranca" title="6. Segurança">
         <p>
           Adotamos medidas técnicas e organizacionais razoáveis para proteger
           dados pessoais contra acessos não autorizados, perda, alteração ou
@@ -148,7 +180,7 @@ function PrivacidadePageView({ email = CONTACT_EMAIL }: { email?: string }) {
         </p>
       </InstitutionalSection>
 
-      <InstitutionalSection id="direitos" title="6. Direitos do usuário">
+      <InstitutionalSection id="direitos" title="7. Direitos do usuário">
         <p>Nos termos da LGPD, o titular pode solicitar, conforme o caso:</p>
         <ul className="list-disc space-y-2 pl-5">
           <li>Confirmação da existência de tratamento</li>
@@ -167,7 +199,7 @@ function PrivacidadePageView({ email = CONTACT_EMAIL }: { email?: string }) {
         </p>
       </InstitutionalSection>
 
-      <InstitutionalSection id="encarregado" title="7. Contato do encarregado">
+      <InstitutionalSection id="encarregado" title="8. Contato do encarregado">
         <p>
           Para questões relacionadas à privacidade e à proteção de dados
           pessoais no {APP_NAME}, entre em contato com o encarregado (DPO/canal
@@ -188,7 +220,7 @@ function PrivacidadePageView({ email = CONTACT_EMAIL }: { email?: string }) {
         </p>
       </InstitutionalSection>
 
-      <InstitutionalSection id="alteracoes" title="8. Alterações da política">
+      <InstitutionalSection id="alteracoes" title="9. Alterações da política">
         <p>
           Esta Política poderá ser atualizada para refletir mudanças legais,
           operacionais ou tecnológicas. A data de vigência será mantida visível

@@ -38,6 +38,8 @@ export const queryKeys = {
       shuffleSeed?: string;
       page?: number;
       pageSize?: number;
+      priorityCity?: string;
+      priorityState?: string;
     }) => ["marketplace", "list", filters ?? {}] as const,
     detail: (slug: string) => ["marketplace", "detail", slug] as const,
     stores: ["marketplace", "stores"] as const,
@@ -49,6 +51,8 @@ export const queryKeys = {
       shuffleSeed?: string;
       page?: number;
       pageSize?: number;
+      priorityCity?: string;
+      priorityState?: string;
     }) => ["marketplace", "stores", "list", filters ?? {}] as const,
     store: (slug: string) => ["marketplace", "store", slug] as const,
   },
@@ -72,7 +76,20 @@ export const queryKeys = {
   home: {
     all: ["home"] as const,
     stats: ["home", "stats"] as const,
-    recentAdvertisements: ["home", "recent-advertisements"] as const,
+    recentAdvertisements: (priority?: {
+      priorityCity?: string;
+      priorityState?: string;
+    } | null) =>
+      priority?.priorityCity || priority?.priorityState
+        ? ([
+            "home",
+            "recent-advertisements",
+            {
+              priorityCity: priority.priorityCity,
+              priorityState: priority.priorityState,
+            },
+          ] as const)
+        : (["home", "recent-advertisements"] as const),
   },
   platformSettings: ["platform-settings"] as const,
   sellers: {

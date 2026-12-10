@@ -223,7 +223,10 @@ export function buildAdvertisementsHref(
 /**
  * Converte filtros da URL nos query params da API GET /marketplace.
  */
-export function toMarketplaceApiParams(filters: MarketplaceListingFilters): {
+export function toMarketplaceApiParams(
+  filters: MarketplaceListingFilters,
+  priority?: { priorityCity: string; priorityState: string } | null,
+): {
   q?: string;
   categoryId?: number;
   vehicleBrandSlug?: string;
@@ -232,6 +235,8 @@ export function toMarketplaceApiParams(filters: MarketplaceListingFilters): {
   modelYear?: number;
   city?: string;
   state?: string;
+  priorityCity?: string;
+  priorityState?: string;
   priceMin?: number;
   priceMax?: number;
   newOnly?: boolean;
@@ -261,6 +266,12 @@ export function toMarketplaceApiParams(filters: MarketplaceListingFilters): {
     ...(Number.isInteger(modelYear) ? { modelYear } : {}),
     ...(filters.city && !isAll(filters.city) ? { city: filters.city } : {}),
     ...(filters.state ? { state: filters.state.toUpperCase() } : {}),
+    ...(priority
+      ? {
+          priorityCity: priority.priorityCity,
+          priorityState: priority.priorityState,
+        }
+      : {}),
     ...(filters.priceMin && !Number.isNaN(Number(filters.priceMin))
       ? { priceMin: Number(filters.priceMin) }
       : {}),

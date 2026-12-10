@@ -17,7 +17,13 @@ import { useAdvertisements } from "@/hooks/api/useAdvertisements";
 import { useCategories } from "@/hooks/api/useCategories";
 import { useCities } from "@/hooks/api/useCities";
 import { useVehicleBrands } from "@/hooks/api/useVehicleBrands";
+import { useBuyerLocation } from "@/hooks/useBuyerLocation";
+import { useResetListingPageOnBuyerLocationChange } from "@/hooks/useResetListingPageOnBuyerLocationChange";
 import { getFriendlyErrorMessage } from "@/lib/auth/messages";
+import {
+  shouldFetchPersonalizedListings,
+  toListingPriority,
+} from "@/lib/buyer-location";
 import { formatCityLabel } from "@/mappers/city.mapper";
 import {
   buildAdvertisementsHref,
@@ -54,6 +60,25 @@ function AdvertisementsPageView() {
       ? shuffleSeed
       : (filters.shuffleSeed ?? shuffleSeed)
     : undefined;
+  const buyerLocation = useBuyerLocation();
+  const listingsReady = shouldFetchPersonalizedListings(buyerLocation.status);
+
+  const resetToFirstPage = useCallback(() => {
+    router.replace(
+      buildAdvertisementsHref({
+        ...filters,
+        page: 1,
+        shuffleSeed: undefined,
+      }),
+    );
+  }, [filters, router]);
+
+  const { awaitingPageReset } = useResetListingPageOnBuyerLocationChange({
+    status: buyerLocation.status,
+    location: buyerLocation.location,
+    page,
+    resetToFirstPage,
+  });
 
   useEffect(() => {
     if (page === 1 && filters.shuffleSeed) {
@@ -75,14 +100,22 @@ function AdvertisementsPageView() {
     }
   }, [filters, hasActiveFilters, router]);
 
-  const advertisementsQuery = useAdvertisements({
-    ...toMarketplaceApiParams(filters),
-    ...(isRandomSort && effectiveShuffleSeed
-      ? { shuffleSeed: effectiveShuffleSeed }
-      : {}),
-    page,
-    pageSize,
-  });
+  const advertisementsQuery = useAdvertisements(
+    {
+      ...toMarketplaceApiParams(
+        filters,
+        toListingPriority(buyerLocation.location),
+      ),
+      ...(isRandomSort && effectiveShuffleSeed
+        ? { shuffleSeed: effectiveShuffleSeed }
+        : {}),
+      page,
+      pageSize,
+    },
+    { enabled: listingsReady && !awaitingPageReset },
+  );
+  const listingsPending =
+    !listingsReady || awaitingPageReset || advertisementsQuery.isPending;
   const categoriesQuery = useCategories();
   const citiesQuery = useCities();
   const vehicleBrandsQuery = useVehicleBrands();
@@ -205,7 +238,7 @@ function AdvertisementsPageView() {
         <div className="flex flex-col gap-1.5">
           <h1 className="text-h1">Anúncios</h1>
           <p className="text-body text-muted-foreground">
-            {advertisementsQuery.isLoading ? "Carregando anúncios…" : totalLabel}
+            {listingsPending ? "Carregando anúncios…" : totalLabel}
           </p>
         </div>
       </header>
@@ -238,9 +271,7 @@ function AdvertisementsPageView() {
               Resultados
             </h2>
 
-            {advertisementsQuery.isLoading ? (
-              <AdvertisementGridSkeleton />
-            ) : null}
+            {listingsPending ? <AdvertisementGridSkeleton /> : null}
 
             {advertisementsQuery.isError ? (
               <ErrorMessage
@@ -249,7 +280,7 @@ function AdvertisementsPageView() {
               />
             ) : null}
 
-            {!advertisementsQuery.isLoading &&
+            {!listingsPending &&
             !advertisementsQuery.isError &&
             advertisements.length === 0 ? (
               <EmptyState
@@ -269,14 +300,14 @@ function AdvertisementsPageView() {
               />
             ) : null}
 
-            {!advertisementsQuery.isLoading &&
+            {!listingsPending &&
             !advertisementsQuery.isError &&
             advertisements.length > 0 ? (
               <AdvertisementGrid advertisements={advertisements} />
             ) : null}
           </section>
 
-          {!advertisementsQuery.isLoading &&
+          {!listingsPending &&
           !advertisementsQuery.isError &&
           advertisements.length > 0 ? (
             <ListingPaginationControls

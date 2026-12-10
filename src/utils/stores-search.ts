@@ -123,10 +123,15 @@ export function buildStoresHref(filters: StoresListingFilters = {}): string {
   return query ? `${ROUTES.STORES}?${query}` : ROUTES.STORES;
 }
 
-export function toStoresApiParams(filters: StoresListingFilters): {
+export function toStoresApiParams(
+  filters: StoresListingFilters,
+  priority?: { priorityCity: string; priorityState: string } | null,
+): {
   q?: string;
   state?: string;
   city?: string;
+  priorityCity?: string;
+  priorityState?: string;
   sort?: string;
   shuffleSeed?: string;
   page: number;
@@ -138,6 +143,12 @@ export function toStoresApiParams(filters: StoresListingFilters): {
     ...(filters.q ? { q: filters.q } : {}),
     ...(filters.state ? { state: filters.state.toUpperCase() } : {}),
     ...(filters.city && !isAll(filters.city) ? { city: filters.city } : {}),
+    ...(priority
+      ? {
+          priorityCity: priority.priorityCity,
+          priorityState: priority.priorityState,
+        }
+      : {}),
     sort,
     ...(isRandomStoresSort(sort) && filters.shuffleSeed
       ? { shuffleSeed: filters.shuffleSeed }

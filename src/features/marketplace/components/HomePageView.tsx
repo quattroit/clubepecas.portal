@@ -32,7 +32,12 @@ import { useCategories } from "@/hooks/api/useCategories";
 import { useHomeRecentAdvertisements } from "@/hooks/api/useHomeRecentAdvertisements";
 import { useStores } from "@/hooks/api/useStores";
 import { usePlatformSettings } from "@/hooks/api/usePlatformSettings";
+import { useBuyerLocation } from "@/hooks/useBuyerLocation";
 import { getFriendlyErrorMessage } from "@/lib/auth/messages";
+import {
+  shouldFetchPersonalizedListings,
+  toListingPriority,
+} from "@/lib/buyer-location";
 import { cn } from "@/lib/utils";
 import {
   createListingShuffleSeed,
@@ -109,14 +114,25 @@ function SectionHeading({
  */
 function HomePageView() {
   const categoriesQuery = useCategories();
+  const buyerLocation = useBuyerLocation();
+  const listingsReady = shouldFetchPersonalizedListings(buyerLocation.status);
+  const listingPriority = toListingPriority(buyerLocation.location);
   const homeStoreShuffleSeed = useMemo(() => createListingShuffleSeed(), []);
-  const advertisementsQuery = useHomeRecentAdvertisements();
-  const storesQuery = useStores({
-    page: 1,
-    pageSize: PUBLIC_LISTING_DEFAULT_PAGE_SIZE,
-    sort: "random",
-    shuffleSeed: homeStoreShuffleSeed,
+  const advertisementsQuery = useHomeRecentAdvertisements(listingPriority, {
+    enabled: listingsReady,
   });
+  const storesQuery = useStores(
+    {
+      page: 1,
+      pageSize: PUBLIC_LISTING_DEFAULT_PAGE_SIZE,
+      sort: "random",
+      shuffleSeed: homeStoreShuffleSeed,
+      ...listingPriority,
+    },
+    { enabled: listingsReady },
+  );
+  const recentPending = !listingsReady || advertisementsQuery.isPending;
+  const storesPending = !listingsReady || storesQuery.isPending;
   const platformSettingsQuery = usePlatformSettings();
   const platformDescription =
     platformSettingsQuery.data?.platformDescription ?? APP_DESCRIPTION;
@@ -226,7 +242,7 @@ function HomePageView() {
           actionHref={ROUTES.ADVERTISEMENTS}
         />
 
-        {advertisementsQuery.isLoading ? <AdvertisementGridSkeleton /> : null}
+        {recentPending ? <AdvertisementGridSkeleton /> : null}
 
         {advertisementsQuery.isError ? (
           <ErrorMessage
@@ -235,13 +251,13 @@ function HomePageView() {
           />
         ) : null}
 
-        {!advertisementsQuery.isLoading &&
+        {!recentPending &&
         !advertisementsQuery.isError &&
         recentAdvertisements.length > 0 ? (
           <AdvertisementGrid advertisements={recentAdvertisements} />
         ) : null}
 
-        {!advertisementsQuery.isLoading &&
+        {!recentPending &&
         !advertisementsQuery.isError &&
         recentAdvertisements.length === 0 ? (
           <EmptyState
@@ -268,7 +284,7 @@ function HomePageView() {
           actionHref={ROUTES.STORES}
         />
 
-        {storesQuery.isLoading ? <StoresGridSkeleton /> : null}
+        {storesPending ? <StoresGridSkeleton /> : null}
 
         {storesQuery.isError ? (
           <ErrorMessage
@@ -277,15 +293,11 @@ function HomePageView() {
           />
         ) : null}
 
-        {!storesQuery.isLoading &&
-        !storesQuery.isError &&
-        featuredStores.length > 0 ? (
+        {!storesPending && !storesQuery.isError && featuredStores.length > 0 ? (
           <SellerGrid sellers={featuredStores} />
         ) : null}
 
-        {!storesQuery.isLoading &&
-        !storesQuery.isError &&
-        featuredStores.length === 0 ? (
+        {!storesPending && !storesQuery.isError && featuredStores.length === 0 ? (
           <EmptyState
             title="Nenhuma loja em destaque"
             description="As lojas aparecem aqui conforme novos vendedores anunciam."

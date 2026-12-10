@@ -37,6 +37,7 @@ import {
   pickDefaultChildCategory,
   resolveRootCategory,
 } from "@/utils/category-hierarchy";
+import { maskPriceInput } from "@/utils/maskPriceInput";
 import { listVehicleYears } from "@/utils/vehicle-years";
 
 const selectClassName =
@@ -112,6 +113,7 @@ function AdvertisementForm({
     },
   });
 
+  const priceField = register("price");
   const titleValue = watch("title") ?? "";
   const descriptionValue = watch("description") ?? "";
   const compatibilityValue = watch("compatibilityDescription") ?? "";
@@ -684,7 +686,11 @@ function AdvertisementForm({
             aria-invalid={Boolean(errors.price)}
             aria-describedby={errors.price ? "ad-price-error" : undefined}
             disabled={isSubmitting}
-            {...register("price")}
+            {...priceField}
+            onChange={(event) => {
+              event.target.value = maskPriceInput(event.target.value);
+              return priceField.onChange(event);
+            }}
           />
           {errors.price ? (
             <p

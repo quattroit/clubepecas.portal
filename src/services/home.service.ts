@@ -14,10 +14,17 @@ export const homeService = {
       .then((response) => response.data);
   },
 
-  getRecentAdvertisements() {
+  getRecentAdvertisements(priority?: {
+    priorityCity?: string;
+    priorityState?: string;
+  }) {
+    const params =
+      priority?.priorityCity || priority?.priorityState ? priority : undefined;
+
     return api
       .get<GetHomeRecentAdvertisementsResponse>(
         "/api/v1/home/recent-advertisements",
+        { params },
       )
       .then((response) => response.data);
   },

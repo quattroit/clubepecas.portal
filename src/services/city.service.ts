@@ -17,4 +17,16 @@ export const cityService = {
       })
       .then((response) => response.data);
   },
+
+  /**
+   * Busca exata no catálogo (nome + UF). Não cria cidade.
+   * GET /api/v1/cities?name=&state=
+   */
+  findByNameAndState(name: string, state: string) {
+    return api
+      .get<GetCitiesResponse>("/api/v1/cities", {
+        params: { name, state },
+      })
+      .then((response) => response.data.items[0] ?? null);
+  },
 };
