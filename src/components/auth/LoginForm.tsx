@@ -117,7 +117,7 @@ function LoginForm() {
           <p className="text-small text-center">
             Este e-mail possui mais de um perfil. Como deseja entrar?
           </p>
-          <div className="flex flex-col gap-2 sm:flex-row">
+          <div className="flex flex-col gap-2">
             <Button
               type="button"
               variant="primary"
