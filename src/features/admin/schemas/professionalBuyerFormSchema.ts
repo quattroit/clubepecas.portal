@@ -1,7 +1,6 @@
 import { z } from "zod";
 
 import { ProfessionalBuyerSegment } from "@/contracts/common/enums";
-import { passwordSchema } from "@/lib/auth/passwordPolicy";
 import { isValidDocumentAuto, onlyDigits } from "@/utils/document";
 import { isValidPostalCode } from "@/utils/postalCode";
 
@@ -50,7 +49,6 @@ export const professionalBuyerFormSchema = z.object({
   segment: z.nativeEnum(ProfessionalBuyerSegment, {
     message: "Selecione o segmento",
   }),
-  temporaryPassword: passwordSchema,
 });
 
 export type ProfessionalBuyerFormValues = z.infer<
@@ -72,5 +70,4 @@ export const professionalBuyerFormDefaultValues: ProfessionalBuyerFormValues =
     neighborhood: "",
     zipCode: "",
     segment: ProfessionalBuyerSegment.MechanicalWorkshop,
-    temporaryPassword: "",
   };

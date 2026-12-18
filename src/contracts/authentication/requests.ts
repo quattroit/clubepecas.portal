@@ -1,3 +1,5 @@
+import type { UserRole } from "@/contracts/common/enums";
+
 export type RegisterUserRequest = {
   firstName: string;
   lastName: string;
@@ -10,6 +12,8 @@ export type RegisterUserRequest = {
 export type LoginRequest = {
   email: string;
   password: string;
+  /** Quando o mesmo e-mail existe em vendedor e comprador, indica o perfil. */
+  role?: UserRole;
 };
 
 export type ChangePasswordRequest = {

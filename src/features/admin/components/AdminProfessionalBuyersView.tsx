@@ -143,7 +143,6 @@ function AdminProfessionalBuyersView() {
         neighborhood: values.neighborhood.trim(),
         zipCode: normalizePostalCode(values.zipCode),
         segment: values.segment,
-        temporaryPassword: values.temporaryPassword,
       },
       { onSuccess: () => setFormOpen(false) },
     );

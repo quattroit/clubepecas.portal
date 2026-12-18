@@ -17,6 +17,8 @@ const CODE_MESSAGES: Record<string, string> = {
     "Esta conta é administrativa. Utilize o acesso em /loginadm.",
   "authentication.email_not_confirmed":
     "Seu e-mail ainda não foi confirmado. Verifique sua caixa de entrada para ativar sua conta.",
+  "authentication.role_required":
+    "Este e-mail possui mais de um perfil. Selecione se deseja entrar como vendedor ou comprador.",
   "authentication.user_not_found": "Usuário não encontrado.",
   "user.first_name.required": "Informe o nome.",
   "user.last_name.required": "Informe o sobrenome.",

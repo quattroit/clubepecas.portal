@@ -43,7 +43,6 @@ export type CreateProfessionalBuyerRequest = {
   neighborhood: string;
   zipCode: string;
   segment: ProfessionalBuyerSegment;
-  temporaryPassword: string;
 };
 
 /** PUT /api/v1/professional-buyers/me */

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -13,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PasswordInput } from "@/components/ui/password-input";
+import { UserRole } from "@/contracts/common/enums";
 import { ROUTES } from "@/constants/routes";
 import { useLogin } from "@/hooks/api/useLogin";
 import { getSafeAuthNextPath } from "@/lib/announce-flow";
@@ -33,6 +35,7 @@ function LoginForm() {
     : ROUTES.REGISTER;
 
   const loginMutation = useLogin();
+  const [needsRoleSelection, setNeedsRoleSelection] = useState(false);
   const {
     register,
     handleSubmit,
@@ -52,10 +55,35 @@ function LoginForm() {
     loginMutation.error,
     "authentication.email_not_confirmed",
   );
+  const roleRequired =
+    needsRoleSelection ||
+    hasErrorCode(loginMutation.error, "authentication.role_required");
 
-  const onSubmit = handleSubmit((values) => {
+  const submitWithRole = (role?: UserRole) => {
+    const values = getValues();
+    loginMutation.mutate(
+      {
+        email: values.email,
+        password: values.password,
+        role,
+      },
+      {
+        onError: (error) => {
+          setNeedsRoleSelection(
+            hasErrorCode(error, "authentication.role_required"),
+          );
+        },
+        onSuccess: () => {
+          setNeedsRoleSelection(false);
+        },
+      },
+    );
+  };
+
+  const onSubmit = handleSubmit(() => {
     if (isPending) return;
-    loginMutation.mutate(values);
+    setNeedsRoleSelection(false);
+    submitWithRole(undefined);
   });
 
   return (
@@ -70,7 +98,7 @@ function LoginForm() {
         <p className="text-small">Acesse sua conta no ClubePeças.</p>
       </div>
 
-      {loginMutation.isError ? (
+      {loginMutation.isError && !roleRequired ? (
         <ErrorMessage
           title={emailNotConfirmed ? "E-mail não confirmado" : "Falha no login"}
           message={getFriendlyErrorMessage(loginMutation.error)}
@@ -82,6 +110,34 @@ function LoginForm() {
           email={getValues("email")}
           label="Reenviar confirmação"
         />
+      ) : null}
+
+      {roleRequired ? (
+        <div className="flex flex-col gap-3 rounded-md border p-4">
+          <p className="text-small text-center">
+            Este e-mail possui mais de um perfil. Como deseja entrar?
+          </p>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <Button
+              type="button"
+              variant="primary"
+              className="w-full"
+              disabled={isPending}
+              onClick={() => submitWithRole(UserRole.Seller)}
+            >
+              Vendedor
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              className="w-full"
+              disabled={isPending}
+              onClick={() => submitWithRole(UserRole.ProfessionalBuyer)}
+            >
+              Comprador
+            </Button>
+          </div>
+        </div>
       ) : null}
 
       <div className="flex flex-col gap-2">
@@ -137,22 +193,24 @@ function LoginForm() {
         ) : null}
       </div>
 
-      <Button
-        type="submit"
-        variant="primary"
-        className="w-full"
-        disabled={isPending}
-        aria-busy={isPending}
-      >
-        {isPending ? (
-          <>
-            <Loader2 className="size-4 animate-spin" aria-hidden />
-            Entrando…
-          </>
-        ) : (
-          "Entrar"
-        )}
-      </Button>
+      {!roleRequired ? (
+        <Button
+          type="submit"
+          variant="primary"
+          className="w-full"
+          disabled={isPending}
+          aria-busy={isPending}
+        >
+          {isPending ? (
+            <>
+              <Loader2 className="size-4 animate-spin" aria-hidden />
+              Entrando…
+            </>
+          ) : (
+            "Entrar"
+          )}
+        </Button>
+      ) : null}
 
       <p className="text-small text-center">
         Ainda não tem conta?{" "}

@@ -19,7 +19,6 @@ import { CityCombobox } from "@/components/ui/city-combobox";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { PasswordInput } from "@/components/ui/password-input";
 import { PROFESSIONAL_BUYER_SEGMENT_OPTIONS } from "@/contracts/professional-buyers";
 import {
   professionalBuyerFormDefaultValues,
@@ -29,7 +28,6 @@ import {
 import { useCities } from "@/hooks/api/useCities";
 import { useViaCepLookup } from "@/hooks/api/useViaCepLookup";
 import { getFriendlyErrorMessage } from "@/lib/auth/messages";
-import { PASSWORD_HINT } from "@/lib/auth/passwordPolicy";
 import { cn } from "@/lib/utils";
 import { formatDocumentAuto, onlyDigits } from "@/utils/document";
 import {
@@ -120,8 +118,8 @@ function ProfessionalBuyerFormDialog({
         <DialogHeader>
           <DialogTitle>Novo comprador profissional</DialogTitle>
           <DialogDescription>
-            Cadastre um comprador profissional com senha temporária para o
-            primeiro acesso em /login.
+            O comprador receberá um e-mail de boas-vindas com o link para
+            definir a senha e acessar o sistema em /login.
           </DialogDescription>
         </DialogHeader>
 
@@ -290,22 +288,6 @@ function ProfessionalBuyerFormDialog({
                 {errors.whatsApp ? (
                   <p className="text-destructive text-xs">
                     {errors.whatsApp.message}
-                  </p>
-                ) : null}
-              </div>
-              <div className="flex flex-col gap-2 sm:col-span-2">
-                <Label htmlFor="pb-password">Senha temporária</Label>
-                <PasswordInput
-                  id="pb-password"
-                  autoComplete="new-password"
-                  disabled={isSubmitting}
-                  aria-invalid={Boolean(errors.temporaryPassword)}
-                  {...register("temporaryPassword")}
-                />
-                <p className="text-muted-foreground text-xs">{PASSWORD_HINT}</p>
-                {errors.temporaryPassword ? (
-                  <p className="text-destructive text-xs">
-                    {errors.temporaryPassword.message}
                   </p>
                 ) : null}
               </div>
