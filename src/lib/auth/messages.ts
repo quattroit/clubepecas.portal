@@ -201,6 +201,8 @@ const CODE_MESSAGES: Record<string, string> = {
     "Já existe um comprador com este e-mail.",
   "professional_buyer.document.already_exists":
     "Já existe um comprador com este documento.",
+  "professional_buyer.identity.conflict":
+    "E-mail e documento pertencem a cadastros excluídos diferentes.",
   "professional_buyer.company_name.required": "Informe o nome fantasia.",
   "professional_buyer.corporate_name.required": "Informe a razão social.",
   "professional_buyer.document.required": "Informe o CPF ou CNPJ.",
