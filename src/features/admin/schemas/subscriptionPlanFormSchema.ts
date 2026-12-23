@@ -109,6 +109,20 @@ export const subscriptionPlanFormSchema = z.object({
       message: "Plano grátis exige preços ativos iguais a R$ 0",
     });
   }
+
+  if (!values.isDemo && !values.isFree) {
+    values.prices.forEach((price, index) => {
+      if (!price.isActive) return;
+      const amount = parsePriceInput(price.price);
+      if (amount > 0 && amount < 5) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["prices", index, "price"],
+          message: "O valor mínimo para cobrança no Asaas é R$ 5,00",
+        });
+      }
+    });
+  }
 });
 
 export type SubscriptionPlanFormValues = z.infer<

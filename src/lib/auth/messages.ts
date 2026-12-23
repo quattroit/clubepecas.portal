@@ -96,6 +96,8 @@ const CODE_MESSAGES: Record<string, string> = {
     "Não foi possível iniciar o checkout. Tente novamente.",
   "payment.provider.error":
     "Não foi possível conectar ao gateway de pagamento. Tente novamente em instantes.",
+  "payment.amount.below_minimum":
+    "O valor mínimo para cobrança no Asaas é R$ 5,00.",
   "payment.provider.configuration":
     "Pagamentos não configurados. A chave de API do Asaas (Sandbox) precisa ser configurada no servidor.",
   "seller.document.already_exists":
@@ -369,6 +371,18 @@ export function getFriendlyErrorMessage(error: unknown): string {
         .find((item) => item.code === "auth.account_locked")
         ?.message?.trim();
       return apiMessage || CODE_MESSAGES["auth.account_locked"];
+    }
+
+    if (
+      error.code === "payment.provider.error" ||
+      error.code === "payment.amount.below_minimum"
+    ) {
+      const apiMessage = error.errors
+        .find((item) => item.code === error.code)
+        ?.message?.trim();
+      if (apiMessage) {
+        return apiMessage;
+      }
     }
 
     if (error.code && CODE_MESSAGES[error.code]) {
